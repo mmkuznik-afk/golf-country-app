@@ -13,7 +13,7 @@ Aplikacja do obsługi i napraw VW Golfa II Country (1990–1991): model 3D do ro
 
 ## Licencje i autorzy
 - Model nadwozia: „VW Golf 2”, autor **Teofels** (Sketchfab), licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/vw-golf-2-c9f47e2e291241d2a490adab1d1ca921 – zmieniony (usunięte koła, przesunięcie i podniesienie, własne kolory, dorobione poszerzenia nadkoli).
-- Biblioteka 3D: three.js r160, licencja MIT (`three-LICENSE.txt`).
+- Biblioteka 3D: three.js r160, licencja MIT (`licencje/three.js-MIT.txt`; licencja dotyczy tylko tej biblioteki, nie całej aplikacji).
 - Źródła danych są wymienione w aplikacji, w zakładce „Źródła” i na kartach do druku.
 
 To repozytorium zawiera tylko zbudowaną aplikację.
