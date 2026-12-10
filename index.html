@@ -376,9 +376,10 @@ function sel(g){cur=g;if(g&&!["nadwozie","orurowanie","zapas","kola"].includes(g
  (g=="silnik"&&A.silnik?`<div class="note ${A.silnik!="1P"?"warn":""}">Kod silnika z Twojego auta: <b>${esc(A.silnik)}</b>${A.silnik!="1P"?" – inny niż 1P podany przez vw-golf-country.de. Dane silnika w aplikacji mogą nie pasować.":""}</div>`:"")+(exAll(d).length>ex.length?`<div class="mut">Ukryto ${poz(exAll(d).length-ex.length)} niepasujące do Twojego auta (${esc(opis())}).</div>`:"")+(ex.length?`<details class="napr" open><summary>Momenty, płyny, dane (${ex.length})</summary><table class="resp"><tbody>${ex.map(r=>`<tr><td><b>${esc(r[1])}</b> ${wtag(r[7])}${r[5]?`<div class="mut">${esc(r[5])}</div>`:""}</td><td>${esc(r[2])}</td><td>${src(r[3])} ${tag(r[4])}</td></tr>`).join("")}</tbody></table></details>`:'<div class="mut">Brak danych eksploatacyjnych dla tego zespołu.</div>')+
  (szFor(d).length?`<details class="napr"><summary>Szkice – gdzie co jest (${szFor(d).length})</summary>${szFor(d).map(z=>szHTML(z)).join("")}</details>`:"")+
  (anFor(d).length?`<details class="napr" data-an><summary>Animacje (${anFor(d).length})</summary>${anFor(d).map(a=>`<div class="ani"><h3>${esc(a.tytul)}</h3><div class="kat" data-a="${a.id}"></div><div class="mut" style="font-size:12px">${esc(a.uwaga)}${a.zrodla.length?" Źródło: "+a.zrodla.map(src).join(", ")+".":""}</div></div>`).join("")}</details>`:"")+
+ (g=="hamulce"?`<details class="napr" data-zuz><summary>Sprawdź zużycie (wpisz pomiar)</summary><div data-zz></div></details>`:"")+
  (naprFor(d).length?`<details class="napr"><summary>Naprawa po polsku (${naprFor(d).length})</summary><p class="mut">Własny skrót aplikacji na podstawie angielskiej instrukcji naprawy – nie jest jej tłumaczeniem i jej nie zastępuje. Momenty dokręcania są w tabeli wyżej.</p>${naprFor(d).map(n=>naprHTML(n,n=>n.zrodla.map(k=>Z[k]?`<a href="${esc(Z[k][1])}" target="_blank" rel="noopener">${esc(Z[k][0].replace(/^[^–]*– /,"").replace(/ \[oryg.*$/,""))}</a> (ang.)`:"").join("; "))).join("")}</details>`:"")+
  `<details class="napr"><summary>Części VW i karta do druku</summary><div style="margin-top:6px">${d[2].map(c=>`<button class="btn" data-c="${esc(c)}" style="margin:0 6px 6px 0">Części: ${esc(c)} (${D.parts.filter(p=>p.c==c).length})</button>`).join("")}</div><div class="mut">Grupy części są szerokie (wg podziału sklepu VW), więc obejmują też elementy innych zespołów.</div><div style="margin-top:10px"><button class="btn" id="prt">Drukuj kartę zespołu (A4)</button> <span class="mut">telefon: Drukuj → Zapisz jako PDF albo drukarka</span></div></details><div style="margin-top:10px">Inne zespoły: <span id="glist"></span></div>`;
- $("#prt").onclick=()=>printCard(g);info.querySelectorAll("[data-kat]").forEach(katInit);info.querySelectorAll("[data-an]").forEach(dt=>dt.addEventListener("toggle",()=>{if(dt.open)dt.querySelectorAll("[data-a]").forEach(x=>{if(!x.firstChild)ANIM.find(a=>a.id==x.dataset.a).init(x)})}));
+ $("#prt").onclick=()=>printCard(g);info.querySelectorAll("[data-kat]").forEach(katInit);info.querySelectorAll("[data-zz]").forEach(zuzInit);info.querySelectorAll("[data-an]").forEach(dt=>dt.addEventListener("toggle",()=>{if(dt.open)dt.querySelectorAll("[data-a]").forEach(x=>{if(!x.firstChild)ANIM.find(a=>a.id==x.dataset.a).init(x)})}));
  info.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{document.querySelector('nav button[data-t="czesci"]').click();$("#cat").value=b.dataset.c;$("#q").value="";draw();scrollTo(0,0)});chips()}
 // dane eksploatacyjne zespołu: wiersze z listą zespołów (r[6]) albo dopasowanie słów kluczowych
 const exFor=d=>exAll(d).filter(r=>pasuje(r[7]));
@@ -462,6 +463,72 @@ const ANIM=[
   const set=v=>{const u=-v*28;kn.setAttribute("transform",`translate(0 ${u})`);sh.setAttribute("d",`M44 206 L300 ${170+u}`);wa.setAttribute("d",`M100 252 L255 ${228+u}`);am.setAttribute("d",`M215 26 L240 ${120+u}`);sp.setAttribute("d",zz(213,32,236,100+u))};
   inp.oninput=()=>{auto=false;set(+inp.value)};const f=now=>{if(!el.isConnected)return;if(auto){const v=Math.round(Math.sin((now-t0)/700)*100)/100;inp.value=v;set(v)}requestAnimationFrame(f)};requestAnimationFrame(f)}}];
 const anFor=d=>ANIM.filter(a=>a.grupy.includes(d[0]));
+// ---- animacje hamulców: wspólny krokowiec ----
+function stepper(el,vb,build,S){el.innerHTML=`<svg viewBox="${vb}" class="an"></svg><div class="kb"><div class="st"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-k="-1">◀ Wstecz</button><button class="btn" data-k="1">Dalej ▶</button><button class="btn" data-k="0">Od początku</button></div></div>`;
+ const sv=el.querySelector("svg"),st=el.querySelector(".st"),G=build(sv),ids=Object.keys(G),D0=[0,0,1,0];let k=0,raf=0;const cur={};
+ const get=(s,id)=>{const v=(S[s].p||{})[id];return v?[v[0]??0,v[1]??0,v[2]??1,v[3]??0]:(G[id].def||D0)};
+ const draw=id=>{const [x,y,o,r]=cur[id],g=G[id];g.el.setAttribute("transform",`translate(${x} ${y}) rotate(${r} ${g.cx||0} ${g.cy||0})`);g.el.setAttribute("opacity",o)};
+ for(const id of ids){cur[id]=get(0,id).slice();draw(id)}
+ const go=n=>{k=Math.max(0,Math.min(S.length-1,n));st.textContent=S[k].t;if(S[k].f)S[k].f(sv);const from=JSON.parse(JSON.stringify(cur)),t0=performance.now();cancelAnimationFrame(raf);
+  const f=now=>{const q=Math.min(1,(now-t0)/800),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;for(const id of ids){const b=get(k,id);cur[id]=from[id].map((v,i)=>v+(b[i]-v)*e);draw(id)}if(q<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>go(+b.dataset.k?k+ +b.dataset.k:0));go(0)}
+const gp=(sv,o={})=>({el:svgEl("g",{},sv),...o});
+ANIM.push(
+{id:"klocki",grupy:["hamulce"],tytul:"Przód: wymiana klocków (zacisk VW II)",zrodla:["wm_ham_przod"],
+ uwaga:"Własna animacja, widok koła od zewnątrz, nie w skali. Kroki z instrukcji naprawy (zacisk VW II). Czy Country ma zacisk VW II – tabela przydziału w instrukcji nie wymienia wersji 72 kW, dane techniczne dla 1.8 syncro/Country podają tarczę 12 mm i klocek 14 mm.",
+ init(el){stepper(el,"0 0 400 270",sv=>{
+   svgEl("circle",{cx:230,cy:135,r:110,class:"m"},sv);svgEl("circle",{cx:230,cy:135,r:42,class:"k"},sv);for(let i=0;i<4;i++){const a=i*Math.PI/2+.6;svgEl("circle",{cx:230+26*Math.cos(a),cy:135+26*Math.sin(a),r:5,class:"d"},sv)}
+   svgEl("text",{x:230,y:262,class:"t","text-anchor":"middle"},sv).textContent="tarcza (widok od zewnątrz koła)";
+   const G={};G.sp=gp(sv,{def:[0,0,1,0]});svgEl("path",{d:"M128 86 Q112 135 128 184",class:"sp"},G.sp.el);
+   G.ko=gp(sv);svgEl("rect",{x:126,y:92,width:22,height:86,rx:4,class:"c"},G.ko.el);svgEl("rect",{x:118,y:96,width:8,height:78,class:"d"},G.ko.el);
+   G.za=gp(sv,{cx:110,cy:84});svgEl("rect",{x:86,y:74,width:60,height:122,rx:12,class:"k"},G.za.el);svgEl("text",{x:116,y:140,class:"t","text-anchor":"middle"},G.za.el).textContent="zacisk";
+   G.s1=gp(sv);svgEl("circle",{cx:110,cy:84,r:7,class:"d"},G.s1.el);G.s2=gp(sv);svgEl("circle",{cx:110,cy:186,r:7,class:"d"},G.s2.el);
+   G.nk=gp(sv,{def:[0,0,0,0]});svgEl("rect",{x:126,y:92,width:22,height:86,rx:4,fill:"#8fc39b",stroke:"#2f3a31"},G.nk.el);svgEl("text",{x:96,y:200,class:"t"},G.nk.el).textContent="nowe klocki";
+   return G},[
+  {t:"Stan wyjściowy. Klocki i tarcze wymieniaj zawsze na obu kołach przedniej osi."},
+  {t:"1. Odkręć górną i dolną śrubę imbusową zacisku.",p:{s1:[-50,-30,0],s2:[-50,30,0]}},
+  {t:"2. Wychyl zacisk od dołu do góry i zdejmij go. Przewodu hamulcowego nie odkręcaj – zacisk podwiąż drutem.",p:{s1:[-50,-30,0],s2:[-50,30,0],za:[-40,-20,.35,-75]}},
+  {t:"3. Wyjmij stare klocki. Granica zużycia: 7 mm razem z płytką (nowy 14 mm). Tarcza: minimum 10 mm (nowa 12 mm).",p:{s1:[-50,-30,0],s2:[-50,30,0],za:[-40,-20,.35,-75],ko:[-110,30,0]}},
+  {t:"4. Załóż na zwrotnicę NOWĄ sprężynę ustalającą, potem nowe klocki – klocek z większą powierzchnią okładziny na zewnątrz.",p:{s1:[-50,-30,0],s2:[-50,30,0],za:[-40,-20,.35,-75],ko:[-110,30,0],nk:[0,0,1],sp:[0,0,1]}},
+  {t:"5. Załóż zacisk i wkręć obie śruby imbusowe – 25 Nm.",p:{ko:[-110,30,0],nk:[0,0,1]}},
+  {t:"6. Na postoju kilka razy mocno wciśnij pedał hamulca, żeby klocki dosiadły. Potem to samo na drugim kole.",p:{ko:[-110,30,0],nk:[0,0,1]}}])}},
+{id:"beben",grupy:["hamulce"],tytul:"Tył: zdejmowanie bębna (cofnięcie samoregulacji)",zrodla:["wm_ham_beben","wm_ham_szczeki"],
+ uwaga:"Własna animacja, widok do wnętrza bębna, nie w skali. Kroki z instrukcji; ruch klina i szczęk na rysunku to ilustracja aplikacji.",
+ init(el){stepper(el,"0 0 400 290",sv=>{const G={};
+   const L=(x1,y1,y,t)=>{svgEl("line",{x1,y1,x2:282,y2:y-4,stroke:"#888","stroke-width":1},sv);svgEl("text",{x:286,y,class:"t"},sv).textContent=t};
+   G.dr=gp(sv);svgEl("circle",{cx:150,cy:140,r:118,class:"w"},G.dr.el);svgEl("circle",{cx:225,cy:72,r:8,class:"slot"},G.dr.el);
+   svgEl("rect",{x:128,y:36,width:44,height:18,class:"m"},sv);
+   G.sl=gp(sv,{cx:150,cy:232});svgEl("path",{d:"M118 54 A92 92 0 0 0 118 226",fill:"none",stroke:"#6e2a22","stroke-width":12},G.sl.el);
+   G.sp=gp(sv,{cx:150,cy:232});svgEl("path",{d:"M182 54 A92 92 0 0 1 182 226",fill:"none",stroke:"#6e2a22","stroke-width":12},G.sp.el);
+   svgEl("line",{x1:70,y1:80,x2:230,y2:80,class:"s","stroke-width":5},sv);
+   G.kl=gp(sv);svgEl("path",{d:"M172 86 L190 86 L181 112 Z",class:"d"},G.kl.el);
+   L(172,45,48,"cylinderek");L(230,80,88,"rozpieracz");L(190,104,124,"klin");L(228,180,170,"szczęki");L(262,215,224,"bęben Ø 230");
+   G.sr=gp(sv,{def:[0,0,0,0]});svgEl("line",{x1:300,y1:-12,x2:186,y2:102,stroke:"#e08a1a","stroke-width":6},G.sr.el);svgEl("text",{x:6,y:284,class:"t"},G.sr.el).textContent="pomarańczowy = śrubokręt przez otwór śruby koła";
+   return G},[
+  {t:"Samoregulacja rozsuwa szczęki w miarę zużycia okładzin. Przed zdjęciem bębna trzeba ją cofnąć."},
+  {t:"1. Przez otwór na śrubę koła w bębnie włóż śrubokręt i pchnij klin do góry, do oporu.",p:{sr:[0,0,1],kl:[0,-14,1],sl:[0,0,1,2],sp:[0,0,1,-2]}},
+  {t:"2. Zdejmij bęben. Sprawdź go: średnica maks. 231 mm (nowy 230), okładziny min. 2,5 mm.",p:{kl:[0,-14,1],sl:[0,0,1,2],sp:[0,0,1,-2],dr:[0,0,.15]}},
+  {t:"3. Po pracy i założeniu bębna: zwolnij hamulec ręczny i raz mocno wciśnij pedał hamulca – samoregulacja ustawi szczęki.",p:{kl:[0,0,1]}}])}},
+{id:"reczny",grupy:["hamulce"],tytul:"Hamulec ręczny – regulacja",zrodla:["wm_ham_reczny"],
+ uwaga:"Własna animacja, nie w skali. Regulujesz tylko po wymianie linki, tarczy kotwicznej albo szczęk – na co dzień hamulce tylne regulują się same.",
+ init(el){stepper(el,"0 0 400 240",sv=>{const G={};
+   svgEl("path",{d:"M40 200 A90 90 0 0 1 130 110",fill:"none",stroke:"#bbb","stroke-width":2},sv);
+   for(let i=0;i<=6;i++){const a=Math.PI+i*Math.PI/14;svgEl("line",{x1:130+92*Math.cos(a),y1:200+92*Math.sin(a),x2:130+102*Math.cos(a),y2:200+102*Math.sin(a),stroke:"#666","stroke-width":2},sv)}
+   G.dz=gp(sv,{cx:130,cy:200});svgEl("rect",{x:40,y:193,width:96,height:14,rx:7,class:"m"},G.dz.el);svgEl("circle",{cx:130,cy:200,r:6,class:"d"},sv);svgEl("text",{x:30,y:230,class:"t"},sv).textContent="dźwignia ręcznego (ząbki)";
+   svgEl("line",{x1:136,y1:200,x2:250,y2:200,class:"s","stroke-width":3},sv);G.nr=gp(sv,{cx:250,cy:200});svgEl("polygon",{points:"242,192 258,192 262,200 258,208 242,208 238,200",class:"c"},G.nr.el);svgEl("text",{x:250,y:228,class:"t","text-anchor":"middle"},sv).textContent="nakrętka regulacyjna";
+   svgEl("line",{x1:262,y1:200,x2:328,y2:130,class:"s","stroke-width":3},sv);
+   G.kl=gp(sv,{cx:340,cy:90});svgEl("circle",{cx:340,cy:90,r:42,class:"w"},G.kl.el);svgEl("line",{x1:340,y1:52,x2:340,y2:72,stroke:"#c0553d","stroke-width":4},G.kl.el);svgEl("text",{x:340,y:30,class:"t","text-anchor":"middle"},sv).textContent="tylne koło";
+   return G},[
+  {t:"Najpierw: zwolnij ręczny i raz mocno wciśnij pedał hamulca."},
+  {t:"1. Zaciągnij dźwignię na 4 ząbki (auta od 01.88; starsze: 2 ząbki).",p:{dz:[0,0,1,52]}},
+  {t:"2. Dokręcaj nakrętki regulacyjne, aż oba tylne koła dadzą się obrócić ręką tylko z trudem.",p:{dz:[0,0,1,52],nr:[0,0,1,360],kl:[0,0,1,25]}},
+  {t:"3. Zwolnij ręczny – oba koła muszą obracać się swobodnie.",p:{dz:[0,0,1,0],nr:[0,0,1,360],kl:[0,0,1,720]}}])}}
+);
+// ---- narzędzie: sprawdź zużycie hamulców (granice z tabeli) ----
+const ZUZ=[["Tarcza przednia – grubość","mm",10,"min","12 mm nowa, minimum 10 mm","wm_ham_przod"],["Klocek przedni – grubość z płytką","mm",7,"min","14 mm nowy, minimum 7 mm","wm_ham_przod"],["Bęben tylny – średnica","mm",231,"max","230 mm nowy, maksimum 231 mm","wm_ham_beben"],["Okładzina szczęki – grubość","mm",2.5,"min","minimum 2,5 mm","wm_ham_szczeki"]];
+function zuzInit(el){el.innerHTML=ZUZ.map((z,i)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0"><label style="flex:1;min-width:180px">${esc(z[0])}<div class="mut">${esc(z[4])} – ${src(z[5])}</div></label><input data-z="${i}" inputmode="decimal" placeholder="zmierz" style="max-width:90px;flex:none;min-width:0"> <b data-o="${i}" style="min-width:90px"></b></div>`).join("")+'<div class="mut">Wartości graniczne z instrukcji naprawy (pewność średnia). Klocki i tarcze wymieniaj parami na osi.</div>';
+ el.querySelectorAll("[data-z]").forEach(inp=>inp.oninput=()=>{const z=ZUZ[+inp.dataset.z],v=parseFloat(inp.value.replace(",",".")),o=el.querySelector(`[data-o="${inp.dataset.z}"]`);if(isNaN(v)){o.textContent="";return}const ok=z[3]=="min"?v>=z[2]:v<=z[2];o.textContent=ok?"✓ OK":"✗ WYMIEŃ";o.style.color=ok?"var(--acc)":"#c0553d"})}
+
 // skróty napraw po polsku (własne, na podstawie instrukcji) dla zespołu
 const naprFor=d=>(D.ex.naprawy||[]).filter(n=>n.grupy.includes(d[0]));
 const naprHTML=(n,ref,druk)=>`<h3>${esc(n.tytul)}</h3>${n.wstep?`<p>${esc(n.wstep)}</p>`:""}${n.anim=="kat"&&!druk?'<div class="kat" data-kat></div>':""}<${n.lista=="kroki"?"ol":"ul"}>${n.kroki.filter(k=>pasuje(k.gdy)).map(k=>`<li>${esc(k.t||k)}</li>`).join("")}</${n.lista=="kroki"?"ol":"ul"}>${(n.wlasne||[]).map(w=>`<p class="own">Uwaga aplikacji (nie ze źródła): ${esc(w)}</p>`).join("")}<p class="srcl">Źródło: ${ref(n)}</p>`;
