@@ -25,6 +25,8 @@ h2{font-size:16px;margin:18px 0 8px}
 .szk{margin:10px 0}.szk svg{width:100%;max-width:560px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}.szk figcaption{font-weight:600;margin:0 0 4px}
 .szk .m{fill:#c9ccc6;stroke:#3a3d3a;stroke-width:1.4}.szk .k{fill:#9fb3a3;stroke:#2f3a31;stroke-width:1.6}.szk .c{fill:#d9a09a;stroke:#6e2a22;stroke-width:1.4}.szk .d{fill:#3a3d3a;stroke:#3a3d3a}
 .szk .w{fill:none;stroke:#3a3d3a;stroke-width:2.2}.szk .s{stroke:#8a8e88;fill:none}.szk .b{fill:none;stroke:#222;stroke-width:2}.szk .sp{fill:none;stroke:#2f4f7a;stroke-width:3}.szk .t{font:12px system-ui,sans-serif;fill:#444}
+.an{width:100%;max-width:420px;height:auto!important;background:#fff!important}.an .t{font:12px system-ui,sans-serif;fill:#444}.an .m{fill:#c9ccc6;stroke:#3a3d3a;stroke-width:1.4}.an .k{fill:#9fb3a3;stroke:#2f3a31;stroke-width:1.6}.an .c{fill:#d9a09a;stroke:#6e2a22;stroke-width:1.4}.an .d{fill:#3a3d3a}.an .b{fill:none;stroke:#222;stroke-width:2}.an .w{fill:none;stroke:#3a3d3a;stroke-width:2.2}.an .s{stroke:#8a8e88;fill:none}.an .sp{fill:none;stroke:#2f4f7a;stroke-width:3}.an .ar{fill:none;stroke:#e08a1a;stroke-width:6}.an .ld{stroke:#c0553d;stroke-width:1.5;stroke-dasharray:5 4}.an .ref{stroke:#999;stroke-dasharray:3 4}.an .slot{fill:#fff;stroke:#3a3d3a}
+.ani h3{font-size:15px;margin:12px 0 4px}
 .szk .ld{stroke:#c0553d;stroke-width:1.3}.szk .cn{fill:#c0553d}.szk .cl{font:bold 12px system-ui,sans-serif;fill:#fff}
 .szk table td:first-child{width:2.2em;text-align:center;font-weight:700;color:#c0553d}
 .p-wer{border-color:#7a5a9a;color:#7a5a9a}.p-ok{border-color:var(--acc);color:var(--acc)}
@@ -373,9 +375,10 @@ function sel(g){cur=g;if(g&&!["nadwozie","orurowanie","zapas","kola"].includes(g
  info.innerHTML=`<b style="font-size:16px">${esc(d[1])}</b><div style="margin:4px 0 8px">${esc(d[2].length?d[4]:"")}</div>`+
  (g=="silnik"&&A.silnik?`<div class="note ${A.silnik!="1P"?"warn":""}">Kod silnika z Twojego auta: <b>${esc(A.silnik)}</b>${A.silnik!="1P"?" – inny niż 1P podany przez vw-golf-country.de. Dane silnika w aplikacji mogą nie pasować.":""}</div>`:"")+(exAll(d).length>ex.length?`<div class="mut">Ukryto ${poz(exAll(d).length-ex.length)} niepasujące do Twojego auta (${esc(opis())}).</div>`:"")+(ex.length?`<details class="napr" open><summary>Momenty, płyny, dane (${ex.length})</summary><table class="resp"><tbody>${ex.map(r=>`<tr><td><b>${esc(r[1])}</b> ${wtag(r[7])}${r[5]?`<div class="mut">${esc(r[5])}</div>`:""}</td><td>${esc(r[2])}</td><td>${src(r[3])} ${tag(r[4])}</td></tr>`).join("")}</tbody></table></details>`:'<div class="mut">Brak danych eksploatacyjnych dla tego zespołu.</div>')+
  (szFor(d).length?`<details class="napr"><summary>Szkice – gdzie co jest (${szFor(d).length})</summary>${szFor(d).map(z=>szHTML(z)).join("")}</details>`:"")+
+ (anFor(d).length?`<details class="napr" data-an><summary>Animacje (${anFor(d).length})</summary>${anFor(d).map(a=>`<div class="ani"><h3>${esc(a.tytul)}</h3><div class="kat" data-a="${a.id}"></div><div class="mut" style="font-size:12px">${esc(a.uwaga)}${a.zrodla.length?" Źródło: "+a.zrodla.map(src).join(", ")+".":""}</div></div>`).join("")}</details>`:"")+
  (naprFor(d).length?`<details class="napr"><summary>Naprawa po polsku (${naprFor(d).length})</summary><p class="mut">Własny skrót aplikacji na podstawie angielskiej instrukcji naprawy – nie jest jej tłumaczeniem i jej nie zastępuje. Momenty dokręcania są w tabeli wyżej.</p>${naprFor(d).map(n=>naprHTML(n,n=>n.zrodla.map(k=>Z[k]?`<a href="${esc(Z[k][1])}" target="_blank" rel="noopener">${esc(Z[k][0].replace(/^[^–]*– /,"").replace(/ \[oryg.*$/,""))}</a> (ang.)`:"").join("; "))).join("")}</details>`:"")+
  `<details class="napr"><summary>Części VW i karta do druku</summary><div style="margin-top:6px">${d[2].map(c=>`<button class="btn" data-c="${esc(c)}" style="margin:0 6px 6px 0">Części: ${esc(c)} (${D.parts.filter(p=>p.c==c).length})</button>`).join("")}</div><div class="mut">Grupy części są szerokie (wg podziału sklepu VW), więc obejmują też elementy innych zespołów.</div><div style="margin-top:10px"><button class="btn" id="prt">Drukuj kartę zespołu (A4)</button> <span class="mut">telefon: Drukuj → Zapisz jako PDF albo drukarka</span></div></details><div style="margin-top:10px">Inne zespoły: <span id="glist"></span></div>`;
- $("#prt").onclick=()=>printCard(g);info.querySelectorAll("[data-kat]").forEach(katInit);
+ $("#prt").onclick=()=>printCard(g);info.querySelectorAll("[data-kat]").forEach(katInit);info.querySelectorAll("[data-an]").forEach(dt=>dt.addEventListener("toggle",()=>{if(dt.open)dt.querySelectorAll("[data-a]").forEach(x=>{if(!x.firstChild)ANIM.find(a=>a.id==x.dataset.a).init(x)})}));
  info.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{document.querySelector('nav button[data-t="czesci"]').click();$("#cat").value=b.dataset.c;$("#q").value="";draw();scrollTo(0,0)});chips()}
 // dane eksploatacyjne zespołu: wiersze z listą zespołów (r[6]) albo dopasowanie słów kluczowych
 const exFor=d=>exAll(d).filter(r=>pasuje(r[7]));
@@ -405,6 +408,60 @@ function szHTML(z,druk){const rows=n=>n.w.map(t=>D.ex.eksploatacja.find(r=>r[1]=
  const marks=z.pkt.map((p,i)=>num[i]?`<line x1="${p.x}" y1="${p.y}" x2="${p.tx}" y2="${p.ty}" class="ld"/><circle cx="${p.x}" cy="${p.y}" r="2.5" class="cn"/>${p.same?"":`<circle cx="${p.tx}" cy="${p.ty}" r="10" class="cn"/><text x="${p.tx}" y="${p.ty+4}" text-anchor="middle" class="cl">${num[i]}</text>`}`:"").join("");
  const leg=z.pkt.map((p,i)=>!p.same&&num[i]?`<tr${druk&&rows(p).some(r=>r[4]=="niska")?' class="low"':""}><td>${num[i]}</td><td>${rows(p).map(r=>`<b>${esc(r[1].replace(/ \(poz\..*\)$/,""))}</b>: ${esc(r[2])} ${druk?`(${esc(r[4])})`:tag(r[4])+" "+wtag(r[7])}`).join("<br>")}</td></tr>`:"").join("");
  return `<figure class="szk"><figcaption>Szkic: ${esc(z.tytul)}</figcaption><svg viewBox="0 0 400 330">${z.svg}${marks}</svg><div class="mut" style="font-size:12px">${esc(z.uwaga)}</div><table><tbody>${leg}</tbody></table></figure>`}
+// ---- animacje zawieszenia (własne, SVG) ----
+const SVGNS="http://www.w3.org/2000/svg";
+function svgEl(t,a,p){const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const ANIM=[
+{id:"lozysko",grupy:["zaw","polosie"],tytul:"Wymiana łożyska koła – kolejność",zrodla:["wm_przod","wm_tyl72"],
+ uwaga:"Własna animacja na przekroju schematycznym (nie w skali). Kolejność z opisów rysunków w instrukcji naprawy. Strona wyciskania łożyska i przyrządy – według instrukcji (VW 433, VW 442, VW 511, VW 551 lub odpowiedniki).",
+ init(el){el.innerHTML='<svg viewBox="0 0 400 260" class="an"></svg><div class="kb"><div class="st"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-k="-1">◀ Wstecz</button><button class="btn" data-k="1">Dalej ▶</button><button class="btn" data-k="0">Od początku</button></div></div>';
+  const sv=el.querySelector("svg"),st=el.querySelector(".st"),G={};
+  svgEl("text",{x:8,y:16,class:"t"},sv).textContent="← środek auta";const tz=svgEl("text",{x:392,y:16,class:"t","text-anchor":"end"},sv);tz.textContent="zewnątrz →";
+  svgEl("path",{d:"M150 40 H250 V100 H232 V160 H250 V220 H150 V160 H168 V100 H150 Z",class:"k"},sv);svgEl("text",{x:200,y:240,class:"t","text-anchor":"middle"},sv).textContent="zwrotnica (obudowa łożyska)";
+  const grp=id=>(G[id]=svgEl("g",{},sv));
+  {const g=grp("lo");svgEl("rect",{x:178,y:100,width:44,height:60,class:"c"},g);svgEl("path",{d:"M178 100 L222 160 M222 100 L178 160",class:"b"},g)}
+  {const g=grp("rA");svgEl("rect",{x:171,y:98,width:6,height:64,class:"d"},g)}
+  {const g=grp("rB");svgEl("rect",{x:223,y:98,width:6,height:64,class:"d"},g)}
+  {const g=grp("pi");svgEl("path",{d:"M186 118 H246 V60 H258 V200 H246 V142 H186 Z",class:"m"},g);svgEl("text",{x:236,y:54,class:"t","text-anchor":"middle"},g).textContent="piasta"}
+  {const g=grp("ri");svgEl("rect",{x:188,y:112,width:22,height:36,class:"c",opacity:.9},g)}
+  const mk=svgEl("marker",{id:"ah",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:3,markerHeight:3,orient:"auto"},svgEl("defs",{},sv));svgEl("path",{d:"M0 0 L10 5 L0 10 Z",fill:"#e08a1a"},mk);const ar=svgEl("path",{d:"",class:"ar","marker-end":"url(#ah)"},sv);
+  // stany: dx,dy,o dla części; strzałka; opis
+  const S=[
+   {t:"Stan wyjściowy: piasta wciśnięta w łożysko, łożysko w zwrotnicy między dwoma pierścieniami osadczymi.",p:{}},
+   {t:"1. Wyciśnij piastę ze zwrotnicy (prasa). Pierścień wewnętrzny łożyska zwykle zostaje na piaście.",p:{pi:[110,0,1],ri:[110,0,1]},a:"M120 130 H175"},
+   {t:"2. Ściągnij z piasty pierścień wewnętrzny łożyska – tylko ściągaczem z obejmą ramion (np. Kukko 204/2).",p:{pi:[110,0,1],ri:[110,-70,0]}},
+   {t:"3. Wyjmij pierścień osadczy i wyciśnij łożysko. Łożysko niszczy się przy wyciskaniu – zawsze nowe.",p:{pi:[110,0,1],ri:[110,-70,0],rB:[0,-60,0],lo:[120,40,.35]},a:"M120 130 H170"},
+   {t:"4. Sprawdź, czy drugi pierścień siedzi w rowku (tył 72 mm: najpierw włóż tylny pierścień), i wciśnij nowe łożysko do oporu.",p:{pi:[110,0,1],ri:[0,0,0],rB:[0,-60,0],lo:[0,0,1]},a:"M330 130 H262"},
+   {t:"5. Włóż drugi pierścień osadczy – musi dobrze siedzieć w rowku.",p:{pi:[110,0,1],ri:[0,0,0],rB:[0,0,1],lo:[0,0,1]}},
+   {t:"6. Wciśnij piastę w łożysko. Przy tarczach najpierw przykręć osłonę (10 Nm), przy bębnach z tyłu – nośnik hamulca (65 Nm). Gotowe.",p:{ri:[0,0,0]},a:"M340 130 H300"}];
+  let k=0,cur={},raf=0;const ids=Object.keys(G),get=(s,id)=>(S[s].p[id]||[0,0,id=="ri"&&s>0?0:1]);
+  for(const id of ids)cur[id]=get(0,id).slice();
+  const go=n=>{k=Math.max(0,Math.min(S.length-1,n));st.textContent=S[k].t;ar.setAttribute("d",S[k].a||"");const from=JSON.parse(JSON.stringify(cur)),t0=performance.now();cancelAnimationFrame(raf);
+   const f=now=>{const q=Math.min(1,(now-t0)/700),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;for(const id of ids){const a=from[id],b=get(k,id);cur[id]=a.map((v,i)=>v+(b[i]-v)*e);G[id].setAttribute("transform",`translate(${cur[id][0]} ${cur[id][1]})`);G[id].setAttribute("opacity",cur[id][2])}if(q<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+  el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>go(+b.dataset.k?k+ +b.dataset.k:0));go(0)}},
+{id:"camber",grupy:["zaw"],tytul:"Po co zaznaczać śruby obejmy kolumny (pochylenie koła)",zrodla:["wm_przod"],
+ uwaga:"Własna animacja, ruch mocno przesadzony. Instrukcja: śruba obejmy w cieńszej wersji służy też do korekty pochylenia; przed rozłączeniem zaznacz położenie śrub, inaczej pochylenie trzeba ustawiać od nowa. Która śruba jest cieńsza – sprawdź na aucie (na rysunku: górna, przyjęte umownie).",
+ init(el){el.innerHTML='<svg viewBox="0 0 400 260" class="an"></svg><div class="kb"><div class="st">Przy poluzowanej obejmie zwrotnica może się obrócić wokół jednej śruby – koło przechyla się (pochylenie, camber).</div><label style="display:flex;gap:8px;align-items:center">Przesuń: <input type="range" min="-1" max="1" step="0.01" value="0" style="flex:1;min-width:120px;padding:0"></label><div class="mut" data-ang></div></div>';
+  const sv=el.querySelector("svg");svgEl("path",{d:"M190 20 L200 120",class:"s","stroke-width":14},sv);svgEl("rect",{x:176,y:96,width:44,height:74,class:"m"},sv);svgEl("text",{x:150,y:30,class:"t","text-anchor":"end"},sv).textContent="kolumna";
+  const g=svgEl("g",{},sv);svgEl("path",{d:"M186 100 L240 100 L250 130 L250 200 L230 230 L200 230 L190 200 Z",class:"k"},g);svgEl("rect",{x:256,y:70,width:8,height:150,class:"m"},g);svgEl("rect",{x:270,y:50,width:56,height:190,rx:14,class:"w"},g);
+  svgEl("line",{x1:298,y1:20,x2:298,y2:250,class:"ref"},sv);svgEl("text",{x:304,y:30,class:"t"},sv).textContent="pion";
+  const ln=svgEl("line",{x1:298,y1:50,x2:298,y2:240,class:"ld"},g);
+  svgEl("ellipse",{cx:198,cy:112,rx:9,ry:6,class:"slot"},sv);const ub=svgEl("circle",{cx:198,cy:112,r:3.5,class:"d"},sv);svgEl("circle",{cx:198,cy:154,r:6,class:"d"},sv);
+  svgEl("text",{x:168,y:108,class:"t","text-anchor":"end"},sv).textContent="cieńsza śruba (luz)";svgEl("text",{x:168,y:160,class:"t","text-anchor":"end"},sv).textContent="druga śruba – oś obrotu";
+  const inp=el.querySelector("input"),an=el.querySelector("[data-ang]");let auto=true,t0=performance.now();
+  const set=v=>{const a=v*6;g.setAttribute("transform",`rotate(${a} 198 154)`);const r=a*Math.PI/180;ub.setAttribute("cx",198+(-42)*-Math.sin(r));ub.setAttribute("cy",154-42*Math.cos(r));an.textContent=v==0?"Śruby jak przed rozkręceniem – pochylenie bez zmian.":`Pochylenie zmienione (${v>0?"góra koła na zewnątrz":"góra koła do środka"}). Bez znaczników trzeba ustawiać geometrię.`};
+  inp.oninput=()=>{auto=false;set(+inp.value)};const f=now=>{if(!el.isConnected)return;if(auto){const v=Math.round(Math.sin((now-t0)/900)*100)/100;inp.value=v;set(v)}requestAnimationFrame(f)};requestAnimationFrame(f)}},
+{id:"ugiecie",grupy:["zaw"],tytul:"Jak pracuje przednie zawieszenie (ugięcie)",zrodla:[],
+ uwaga:"Animacja poglądowa, bez źródła i nie w skali: przy ugięciu koło idzie w górę, sprężyna z amortyzatorem się skraca, wahacz obraca się na tulejach, a półoś zmienia kąt w przegubach.",
+ init(el){el.innerHTML='<svg viewBox="0 0 400 300" class="an"></svg><div class="kb"><label style="display:flex;gap:8px;align-items:center">Ugięcie: <input type="range" min="-1" max="1" step="0.01" value="0" style="flex:1;min-width:120px;padding:0"></label></div>';
+  const sv=el.querySelector("svg");svgEl("rect",{x:170,y:10,width:90,height:16,class:"m"},sv);svgEl("text",{x:265,y:22,class:"t"},sv).textContent="nadwozie";svgEl("rect",{x:18,y:186,width:26,height:40,class:"m"},sv);svgEl("circle",{cx:100,cy:252,r:6,class:"d"},sv);
+  const sh=svgEl("path",{class:"s","stroke-width":9},sv),wa=svgEl("path",{class:"s","stroke-width":10},sv),am=svgEl("path",{class:"s","stroke-width":12},sv),sp=svgEl("path",{class:"sp"},sv);
+  const kn=svgEl("g",{},sv);svgEl("path",{d:"M236 120 L282 120 L292 145 L292 202 L272 232 L246 232 L238 202 Z",class:"k"},kn);svgEl("rect",{x:306,y:78,width:62,height:190,rx:14,class:"w"},kn);svgEl("circle",{cx:255,cy:228,r:7,class:"d"},kn);
+  const inp=el.querySelector("input");let auto=true,t0=performance.now();
+  const zz=(x1,y1,x2,y2,n=7,w=14)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),px=-dy/L,py=dx/L;let d=`M${x1} ${y1}`;for(let i=1;i<2*n;i++){const t=i/(2*n),s=i%2?w:-w;d+=` L${x1+dx*t+px*s} ${y1+dy*t+py*s}`}return d+` L${x2} ${y2}`};
+  const set=v=>{const u=-v*28;kn.setAttribute("transform",`translate(0 ${u})`);sh.setAttribute("d",`M44 206 L300 ${170+u}`);wa.setAttribute("d",`M100 252 L255 ${228+u}`);am.setAttribute("d",`M215 26 L240 ${120+u}`);sp.setAttribute("d",zz(213,32,236,100+u))};
+  inp.oninput=()=>{auto=false;set(+inp.value)};const f=now=>{if(!el.isConnected)return;if(auto){const v=Math.round(Math.sin((now-t0)/700)*100)/100;inp.value=v;set(v)}requestAnimationFrame(f)};requestAnimationFrame(f)}}];
+const anFor=d=>ANIM.filter(a=>a.grupy.includes(d[0]));
 // skróty napraw po polsku (własne, na podstawie instrukcji) dla zespołu
 const naprFor=d=>(D.ex.naprawy||[]).filter(n=>n.grupy.includes(d[0]));
 const naprHTML=(n,ref,druk)=>`<h3>${esc(n.tytul)}</h3>${n.wstep?`<p>${esc(n.wstep)}</p>`:""}${n.anim=="kat"&&!druk?'<div class="kat" data-kat></div>':""}<${n.lista=="kroki"?"ol":"ul"}>${n.kroki.filter(k=>pasuje(k.gdy)).map(k=>`<li>${esc(k.t||k)}</li>`).join("")}</${n.lista=="kroki"?"ol":"ul"}>${(n.wlasne||[]).map(w=>`<p class="own">Uwaga aplikacji (nie ze źródła): ${esc(w)}</p>`).join("")}<p class="srcl">Źródło: ${ref(n)}</p>`;
